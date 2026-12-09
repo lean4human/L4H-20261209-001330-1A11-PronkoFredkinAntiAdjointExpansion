@@ -1,0 +1,49 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "There is exactly one empty spin word at N = 0, so its matrix algebra acts on a one-dimensional space.",
+      "clause": "spin-basis",
+      "conclusion": "The operator type represents all endomorphisms of the paper's tensor space in its spin-word basis.",
+      "definitions": "V_N has the ordered basis of spin words built from the paper's up and down vectors. The two one-site matrices agree entry by entry with §2.1.",
+      "dependencies": "Mathlib matrices on a finite function type and the complex numbers.",
+      "hypotheses": "The coefficients of all matrices are complex and each site has two states.",
+      "nonvacuity": "For positive N the basis contains 2^N words and the one-site matrices flip the indicated spin.",
+      "quantifiers": "Each natural number N gives the space on all N-site two-letter spin words.",
+      "scope_and_credit": "Pronko, arXiv:2507.18291v2, §2.1, printed p. 3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At N = 0 the site sums are empty and the only exponent word has sum 0, so each operator in this clause is zero.",
+      "clause": "total-and-nonlocal-operators",
+      "conclusion": "totalPlus and totalMinus give S±, and Sigma N 1 and Sigma N (-1) give the two operators Σ±.",
+      "definitions": "A row and column spin word determine Kronecker-product matrix entries as products of local entries. The three Fin 3 values encode exponents −1, 0 and 1 in that order.",
+      "dependencies": "The finite-word matrix basis and one-site matrices in the previous clause.",
+      "hypotheses": "The site matrix is the identity away from the selected site. The signed exponent sum is tested in the integers.",
+      "nonvacuity": "At N = 1 or 2 the allowed exponent words contain exactly one nonzero exponent, giving Σ± = S±.",
+      "quantifiers": "The total operators sum over all sites. The nonlocal operators sum over all exponent words with the specified signed sum.",
+      "scope_and_credit": "Pronko, §2.1, printed p. 3, and Theorem 2, equation (3.1), printed pp. 6–7.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty N = 0 convention gives two zero equalities. For N = 1, 2 the one available coefficient is 1. Pronko's N = 3 example gives −1/4 and 1/8.",
+      "clause": "simultaneous-expansion",
+      "conclusion": "Both operator equalities hold with the same coefficients. The Lean index k is the paper's summation index minus one, so its iterate exponent is k.",
+      "definitions": "antiAd a b is ab + ba. Function iteration applies the inner opposite-sign anti-adjoint action first, followed by the outer same-sign one.",
+      "dependencies": "The previous clauses supply the entirety of the matrix data. Function iteration, scalar multiplication and the matrix ring operations come from Mathlib.",
+      "hypotheses": "The equality is on the full spin space, and the coefficients may depend on N.",
+      "nonvacuity": "For N positive the domain of the coefficient vector is nonempty and the equalities evaluate on every pair of spin words.",
+      "quantifiers": "For each N a single vector of complex coefficients indexed by Fin ((N + 1) / 2) witnesses the conjunction of the two identities.",
+      "scope_and_credit": "Andrei G. Pronko posed Conjecture 2 in §3.2, printed p. 7, with finite examples in Table 1. TrureTuring's fixed Blueprint Theorem 1.5 and its Lean result supply the all-length proof.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "86c828d09103b90f1380889484eb9b9869d04370b1a755d63edf9d92b5e405cb",
+  "repository": "lean4human/L4H-20261209-001330-1A11-PronkoFredkinAntiAdjointExpansion",
+  "reviewer_operation": "site-review-Z6jQSNy46QdKjFh-1asfFdaAZ1ko7XDKK-iGi8YTxrM",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen statement and Lean definition account for the state space, local operators, both totals, both signed-exponent sums, the nested anti-adjoint action, the printed exponent range and a single coefficient family for both signs. The motivating examples and Table 1 are covered by the general quantifier. The explicit empty-chain convention completes the natural-number indexing and gives two trivial equalities. The fixed source is arXiv:2507.18291v2, §3.2, Conjecture 2, with definitions in §2.1 and equation (3.1).",
+  "source_digest": "fd880fceac124178d8e436a6f747f55307ca56726179e6018edf33ed383795dd",
+  "target_id": "proposition"
+}

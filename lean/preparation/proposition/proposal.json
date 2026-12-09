@@ -1,0 +1,87 @@
+{
+  "clauses": [
+    {
+      "excerpt": "On the $N$-site spin space $V_N=(\\mathbb C^2)^{\\otimes N}$, use the ordered one-site basis $(\\uparrow,\\downarrow)$ and the matrices\n\n$$\n\\sigma^+=\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix},\n\\qquad\n\\sigma^-=\\begin{pmatrix}0&0\\\\1&0\\end{pmatrix}.\n$$",
+      "id": "spin-basis",
+      "lean_fragment": "abbrev PronkoFredkin.Operator (N : ℕ) := Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ\n\ndef PronkoFredkin.sigmaPlus : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 0, 0]\n\ndef PronkoFredkin.sigmaMinus : Matrix (Fin 2) (Fin 2) ℂ := !![0, 0; 1, 0]",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $\\sigma_j^\\pm$ for the corresponding matrix on site $j$, acting as the identity on all other sites. Set $\\sigma_j^0=I$ and $\\sigma_j^{\\pm1}=\\sigma_j^\\pm$ and define\n\n$$\nS^\\pm=\\sum_{j=1}^{N}\\sigma_j^\\pm,\\qquad\n\\Sigma^\\pm=\n\\sum_{\\substack{(r_1,\\ldots,r_N)\\in\\{-1,0,1\\}^N\\\\r_1+\\cdots+r_N=\\pm1}}\n\\sigma_1^{r_1}\\cdots\\sigma_N^{r_N}.\n$$",
+      "id": "total-and-nonlocal-operators",
+      "lean_fragment": "def PronkoFredkin.tensor (N : ℕ) (f : Fin N → Matrix (Fin 2) (Fin 2) ℂ) :\n    PronkoFredkin.Operator N :=\n  fun y x => ∏ i, f i (y i) (x i)\n\n/-- Apply a matrix at site j and the identity at every other site. -/\ndef PronkoFredkin.site (N : ℕ) (j : Fin N) (a : Matrix (Fin 2) (Fin 2) ℂ) :\n    PronkoFredkin.Operator N :=\n  PronkoFredkin.tensor N fun i => if i = j then a else 1\n\n/-- In the paper's exponent convention, index r represents the integer r - 1. -/\ndef PronkoFredkin.sigmaPow : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ\n  | 0 => PronkoFredkin.sigmaMinus\n  | 1 => 1\n  | 2 => PronkoFredkin.sigmaPlus\n\n/-- The matrices Σ⁺ and Σ⁻ of equation (3.1) are Sigma N 1 and Sigma N (-1). -/\ndef PronkoFredkin.Sigma (N : ℕ) (ε : ℤ) : PronkoFredkin.Operator N :=\n  ∑ r ∈ (Finset.univ : Finset (Fin N → Fin 3)).filter\n      (fun r => (∑ i, (((r i : ℕ) : ℤ) - 1)) = ε),\n    PronkoFredkin.tensor N fun i => PronkoFredkin.sigmaPow (r i)\n\n/-- The total raising operator of §2.1. -/\ndef PronkoFredkin.totalPlus (N : ℕ) : PronkoFredkin.Operator N :=\n  ∑ j, PronkoFredkin.site N j PronkoFredkin.sigmaPlus\n\n/-- The total lowering operator of §2.1. -/\ndef PronkoFredkin.totalMinus (N : ℕ) : PronkoFredkin.Operator N :=\n  ∑ j, PronkoFredkin.site N j PronkoFredkin.sigmaMinus",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For endomorphisms of $V_N$, write $\\{U,V\\}=UV+VU$ and $A_\\pm(X)=\\{S^\\pm,\\{S^\\mp,X\\}\\}$. Here $A_\\pm^m$ denotes $m$-fold composition, with $A_\\pm^0$ the identity map. For every $N$, does there exist one family of complex numbers $\\gamma_1,\\ldots,\\gamma_{\\lceil N/2\\rceil}$ giving both identities?\n\n$$\n\\Sigma^+=\\sum_{k=1}^{\\lceil N/2\\rceil}\\gamma_k A_+^{\\,k-1}(S^+),\n\\qquad\n\\Sigma^-=\\sum_{k=1}^{\\lceil N/2\\rceil}\\gamma_k A_-^{\\,k-1}(S^-).\n$$",
+      "id": "simultaneous-expansion",
+      "lean_fragment": "def PronkoFredkin.antiAd {N : ℕ} (a b : PronkoFredkin.Operator N) :\n    PronkoFredkin.Operator N :=\n  a * b + b * a\n\n/-- Pronko's Conjecture 2. The printed summand k is indexed here by k - 1. -/\ndef wishpool_target_prop : Prop :=\n  ∀ N : ℕ, ∃ γ : Fin ((N + 1) / 2) → ℂ,\n    PronkoFredkin.Sigma N 1 =\n      ∑ k, γ k • (fun X => PronkoFredkin.antiAd (PronkoFredkin.totalPlus N)\n        (PronkoFredkin.antiAd (PronkoFredkin.totalMinus N) X))^[k] (PronkoFredkin.totalPlus N) ∧\n    PronkoFredkin.Sigma N (-1) =\n      ∑ k, γ k • (fun X => PronkoFredkin.antiAd (PronkoFredkin.totalMinus N)\n        (PronkoFredkin.antiAd (PronkoFredkin.totalPlus N) X))^[k] (PronkoFredkin.totalMinus N)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-48af8de7aeed7f0a5da705bd5184889f7f761457",
+  "reading": {
+    "en": {
+      "contribution": "The conjecture asks for at most ⌈N/2⌉ iterates of the nested anticommutator, with one coefficient vector serving both signs on the entire spin space.",
+      "credit": "Andrei G. Pronko posed Conjecture 2 in arXiv:2507.18291v2, §3.2, printed p. 7. TrureTuring proved the identities by a matrix-entry recurrence and transposition and formalized them in Lean at dd06a8dfa44d985b88bc969d27ca6029e9092e9c.",
+      "motivation": "Express the nonlocal raising and lowering operators of the periodic Fredkin chain using the total spin operators.",
+      "statement": "On the $N$-site spin space $V_N=(\\mathbb C^2)^{\\otimes N}$, use the ordered one-site basis $(\\uparrow,\\downarrow)$ and the matrices\n\n$$\n\\sigma^+=\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix},\n\\qquad\n\\sigma^-=\\begin{pmatrix}0&0\\\\1&0\\end{pmatrix}.\n$$\n\nWrite $\\sigma_j^\\pm$ for the corresponding matrix on site $j$, acting as the identity on all other sites. Set $\\sigma_j^0=I$ and $\\sigma_j^{\\pm1}=\\sigma_j^\\pm$ and define\n\n$$\nS^\\pm=\\sum_{j=1}^{N}\\sigma_j^\\pm,\\qquad\n\\Sigma^\\pm=\n\\sum_{\\substack{(r_1,\\ldots,r_N)\\in\\{-1,0,1\\}^N\\\\r_1+\\cdots+r_N=\\pm1}}\n\\sigma_1^{r_1}\\cdots\\sigma_N^{r_N}.\n$$\n\nFor endomorphisms of $V_N$, write $\\{U,V\\}=UV+VU$ and $A_\\pm(X)=\\{S^\\pm,\\{S^\\mp,X\\}\\}$. Here $A_\\pm^m$ denotes $m$-fold composition, with $A_\\pm^0$ the identity map. For every $N$, does there exist one family of complex numbers $\\gamma_1,\\ldots,\\gamma_{\\lceil N/2\\rceil}$ giving both identities?\n\n$$\n\\Sigma^+=\\sum_{k=1}^{\\lceil N/2\\rceil}\\gamma_k A_+^{\\,k-1}(S^+),\n\\qquad\n\\Sigma^-=\\sum_{k=1}^{\\lceil N/2\\rceil}\\gamma_k A_-^{\\,k-1}(S^-).\n$$",
+      "title": "Pronko’s Conjecture 2 on anti-adjoint expansions for the periodic Fredkin chain"
+    },
+    "zh": {
+      "contribution": "猜想要求在全自旋空间中用嵌套反对易子的前 ⌈N/2⌉ 次迭代展开升降算子，两个等式共用一组系数。",
+      "credit": "Andrei G. Pronko 在 arXiv:2507.18291v2 第 3.2 节第 7 页提出猜想 2。TrureTuring 用矩阵元递推和转置给出证明，并在固定提交 dd06a8dfa44d985b88bc969d27ca6029e9092e9c 中形式化。",
+      "motivation": "用总自旋算子表示周期 Fredkin 链的非局域升降算子。",
+      "statement": "在 $N$ 点自旋空间 $V_N=(\\mathbb C^2)^{\\otimes N}$ 上，取单点有序基 $(\\uparrow,\\downarrow)$ 及矩阵\n\n$$\n\\sigma^+=\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix},\n\\qquad\n\\sigma^-=\\begin{pmatrix}0&0\\\\1&0\\end{pmatrix}.\n$$\n\n记 $\\sigma_j^\\pm$ 为相应矩阵在第 $j$ 个格点上的作用，在其余格点上作用为恒等。令 $\\sigma_j^0=I$、$\\sigma_j^{\\pm1}=\\sigma_j^\\pm$，并定义\n\n$$\nS^\\pm=\\sum_{j=1}^{N}\\sigma_j^\\pm,\\qquad\n\\Sigma^\\pm=\n\\sum_{\\substack{(r_1,\\ldots,r_N)\\in\\{-1,0,1\\}^N\\\\r_1+\\cdots+r_N=\\pm1}}\n\\sigma_1^{r_1}\\cdots\\sigma_N^{r_N}.\n$$\n\n对 $V_N$ 上的算子，记 $\\{U,V\\}=UV+VU$、$A_\\pm(X)=\\{S^\\pm,\\{S^\\mp,X\\}\\}$。这里 $A_\\pm^m$ 表示复合 $m$ 次，$A_\\pm^0$ 为恒等映射。对每个 $N$，是否存在同一组复数 $\\gamma_1,\\ldots,\\gamma_{\\lceil N/2\\rceil}$，使下列两个等式同时成立？\n\n$$\n\\Sigma^+=\\sum_{k=1}^{\\lceil N/2\\rceil}\\gamma_k A_+^{\\,k-1}(S^+),\n\\qquad\n\\Sigma^-=\\sum_{k=1}^{\\lceil N/2\\rceil}\\gamma_k A_-^{\\,k-1}(S^-).\n$$",
+      "title": "周期 Fredkin 链的反伴随展开（Pronko 猜想 2）"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-001330-1A11-PronkoFredkinAntiAdjointExpansion",
+  "review_scope": {
+    "boundary_cases": "At N = 0 the basis has one word and both sides vanish by the empty sums. At N = 1, 2 the single coefficient 1 gives both equations.",
+    "correspondence": {
+      "conclusion": "One family γ provides both equalities with the same coefficients and all exponents from 0 through ⌈N/2⌉ − 1.",
+      "correspondence": "The spin-word basis identifies the tensor endomorphisms with matrices. Zero-based exponents for function iteration and the integer filter for the signed exponents agree with the printed formulas.",
+      "definitions": "The ordered spin basis and unscaled totals come from §2.1. The signed exponent sum is exactly equation (3.1). The anticommutator and its nesting come from §3.2.",
+      "hypotheses": "The variable N is the number of two-state sites. The manuscript explicitly includes N = 0 by the empty tensor and sum conventions. Each operator acts on the full tensor product.",
+      "reviewer": "site-review-Z6jQSNy46QdKjFh-1asfFdaAZ1ko7XDKK-iGi8YTxrM",
+      "scope": "Conjecture 2 in its entirety. Table 1 evaluates particular sizes from 3 to 10. The neighboring conjectures address distinct operators, eigenspaces, or algebraic properties.",
+      "source_statement": "Andrei G. Pronko, Symmetries of the periodic Fredkin chain, arXiv:2507.18291v2, §3.2, Conjecture 2, printed p. 7. The conjecture supplies one generalized formula using paired signs."
+    },
+    "dependencies": "Mathlib supplies matrices, finite sums and products, complex scalars, and function iteration. Every problem-specific operator is defined in the frozen target.",
+    "domains": "N ranges over natural numbers. Site values label the two basis vectors and every matrix entry and coefficient is complex.",
+    "nonvacuity": "For positive N the matrix type has 2^N rows and columns and the coefficient family has ⌈N/2⌉ entries. In particular, S± are nonzero and the expansion constrains their iterates.",
+    "preparer": "site-publication-48af8de7aeed7f0a5da705bd5184889f7f761457",
+    "reviewer": "site-review-Z6jQSNy46QdKjFh-1asfFdaAZ1ko7XDKK-iGi8YTxrM",
+    "source_sha256": "fd880fceac124178d8e436a6f747f55307ca56726179e6018edf33ed383795dd",
+    "target_digest": "10afeddd50a6642d4996c311a4f184469a7ce6216205fbcca08150ac42538543"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Andrei G. Pronko"
+    ],
+    "locator": "arXiv:2507.18291v2, §3.2, Conjecture 2 (p. 7). The one-site and total spin operators are in §2.1 (p. 3), and Σ± are defined in Theorem 2, equation (3.1) (pp. 6–7).",
+    "path": "README.md",
+    "prior_credit": "Pronko posed Conjecture 2, gives the N = 3 formula in §3.2 and lists coefficients for N = 3 through 10 in Table 1. TrureTuring gives a written proof by a recurrence on spin-word matrix entries and transposition. Its Lean theorem proves the simultaneous expansion with one coefficient family for every natural number N.",
+    "revision": "48af8de7aeed7f0a5da705bd5184889f7f761457",
+    "sha256": "fd880fceac124178d8e436a6f747f55307ca56726179e6018edf33ed383795dd"
+  },
+  "source_digest": "fd880fceac124178d8e436a6f747f55307ca56726179e6018edf33ed383795dd",
+  "sources": {
+    "README.md": {
+      "sha256": "fd880fceac124178d8e436a6f747f55307ca56726179e6018edf33ed383795dd"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.LinearAlgebra.Matrix.Notation\nimport Mathlib.Basic.Complex.Basic\nimport Mathlib.Data.Matrix.Mul\n\nopen scoped BigOperators Matrix\n\n/-- Matrices on the spin-word basis, where site values 0 and 1 denote up and down. -/\nabbrev PronkoFredkin.Operator (N : ℕ) := Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ\n\ndef PronkoFredkin.sigmaPlus : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 0, 0]\n\ndef PronkoFredkin.sigmaMinus : Matrix (Fin 2) (Fin 2) ℂ := !![0, 0; 1, 0]\n\n/-- The Kronecker product of the one-site matrices in site order. -/\ndef PronkoFredkin.tensor (N : ℕ) (f : Fin N → Matrix (Fin 2) (Fin 2) ℂ) :\n    PronkoFredkin.Operator N :=\n  fun y x => ∏ i, f i (y i) (x i)\n\n/-- Apply a matrix at site j and the identity at every other site. -/\ndef PronkoFredkin.site (N : ℕ) (j : Fin N) (a : Matrix (Fin 2) (Fin 2) ℂ) :\n    PronkoFredkin.Operator N :=\n  PronkoFredkin.tensor N fun i => if i = j then a else 1\n\n/-- In the paper's exponent convention, index r represents the integer r - 1. -/\ndef PronkoFredkin.sigmaPow : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ\n  | 0 => PronkoFredkin.sigmaMinus\n  | 1 => 1\n  | 2 => PronkoFredkin.sigmaPlus\n\n/-- The matrices Σ⁺ and Σ⁻ of equation (3.1) are Sigma N 1 and Sigma N (-1). -/\ndef PronkoFredkin.Sigma (N : ℕ) (ε : ℤ) : PronkoFredkin.Operator N :=\n  ∑ r ∈ (Finset.univ : Finset (Fin N → Fin 3)).filter\n      (fun r => (∑ i, (((r i : ℕ) : ℤ) - 1)) = ε),\n    PronkoFredkin.tensor N fun i => PronkoFredkin.sigmaPow (r i)\n\n/-- The total raising operator of §2.1. -/\ndef PronkoFredkin.totalPlus (N : ℕ) : PronkoFredkin.Operator N :=\n  ∑ j, PronkoFredkin.site N j PronkoFredkin.sigmaPlus\n\n/-- The total lowering operator of §2.1. -/\ndef PronkoFredkin.totalMinus (N : ℕ) : PronkoFredkin.Operator N :=\n  ∑ j, PronkoFredkin.site N j PronkoFredkin.sigmaMinus\n\n/-- The anti-adjoint action is the anticommutator. -/\ndef PronkoFredkin.antiAd {N : ℕ} (a b : PronkoFredkin.Operator N) :\n    PronkoFredkin.Operator N :=\n  a * b + b * a\n\n/-- Pronko's Conjecture 2. The printed summand k is indexed here by k - 1. -/\ndef wishpool_target_prop : Prop :=\n  ∀ N : ℕ, ∃ γ : Fin ((N + 1) / 2) → ℂ,\n    PronkoFredkin.Sigma N 1 =\n      ∑ k, γ k • (fun X => PronkoFredkin.antiAd (PronkoFredkin.totalPlus N)\n        (PronkoFredkin.antiAd (PronkoFredkin.totalMinus N) X))^[k] (PronkoFredkin.totalPlus N) ∧\n    PronkoFredkin.Sigma N (-1) =\n      ∑ k, γ k • (fun X => PronkoFredkin.antiAd (PronkoFredkin.totalMinus N)\n        (PronkoFredkin.antiAd (PronkoFredkin.totalPlus N) X))^[k] (PronkoFredkin.totalMinus N)\n",
+    "state": "preparing",
+    "target_digest": "10afeddd50a6642d4996c311a4f184469a7ce6216205fbcca08150ac42538543"
+  },
+  "target_id": "proposition"
+}
