@@ -24,6 +24,30 @@
           "value": "这两个等式用总自旋算子的迭代反对易子表示定理 2 中的非局域升降对称算子，并在每个链长上为升、降算子给出同一组系数。"
         }
       },
+      "review": {
+        "boundary_cases": "At N = 0 the basis has one word and both sides vanish by the empty sums. At N = 1, 2 the single coefficient 1 gives both equations.",
+        "correspondence": {
+          "conclusion": "One family γ provides both equalities with the same coefficients and all exponents from 0 through ⌈N/2⌉ − 1.",
+          "correspondence": "The spin-word basis identifies the tensor endomorphisms with matrices. Zero-based exponents for function iteration and the integer filter for the signed exponents agree with the printed formulas.",
+          "definitions": "The ordered spin basis and unscaled totals come from §2.1. The signed exponent sum is exactly equation (3.1). The anticommutator and its nesting come from §3.2.",
+          "hypotheses": "The variable N is the number of two-state sites. The manuscript explicitly includes N = 0 by the empty tensor and sum conventions. Each operator acts on the full tensor product.",
+          "reviewer": "site-review-Z6jQSNy46QdKjFh-1asfFdaAZ1ko7XDKK-iGi8YTxrM",
+          "scope": "Conjecture 2 in its entirety. Table 1 evaluates particular sizes from 3 to 10. The neighboring conjectures address distinct operators, eigenspaces, or algebraic properties.",
+          "source_statement": "Andrei G. Pronko, Symmetries of the periodic Fredkin chain, arXiv:2507.18291v2, §3.2, Conjecture 2, printed p. 7. The conjecture supplies one generalized formula using paired signs."
+        },
+        "dependencies": "Mathlib supplies matrices, finite sums and products, complex scalars, and function iteration. Every problem-specific operator is defined in the frozen target.",
+        "domains": "N ranges over natural numbers. Site values label the two basis vectors and every matrix entry and coefficient is complex.",
+        "evidence": {
+          "audit_sha256": "7c9aa87034525cfbfbf7655e6d4627efb90ee19421b5f83818de291b46f7ef9f",
+          "owner_pull_request": 1,
+          "proposal_sha256": "86c828d09103b90f1380889484eb9b9869d04370b1a755d63edf9d92b5e405cb"
+        },
+        "nonvacuity": "For positive N the matrix type has 2^N rows and columns and the coefficient family has ⌈N/2⌉ entries. In particular, S± are nonzero and the expansion constrains their iterates.",
+        "preparer": "site-publication-48af8de7aeed7f0a5da705bd5184889f7f761457",
+        "reviewer": "site-review-Z6jQSNy46QdKjFh-1asfFdaAZ1ko7XDKK-iGi8YTxrM",
+        "source_sha256": "fd880fceac124178d8e436a6f747f55307ca56726179e6018edf33ed383795dd",
+        "target_digest": "10afeddd50a6642d4996c311a4f184469a7ce6216205fbcca08150ac42538543"
+      },
       "source": {
         "authors": [
           "Andrei G. Pronko"
@@ -34,7 +58,7 @@
         "revision": "48af8de7aeed7f0a5da705bd5184889f7f761457",
         "sha256": "fd880fceac124178d8e436a6f747f55307ca56726179e6018edf33ed383795dd"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "10afeddd50a6642d4996c311a4f184469a7ce6216205fbcca08150ac42538543"
     }
   }
